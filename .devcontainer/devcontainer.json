@@ -1,0 +1,25 @@
+{
+  "name": "BajaSTMTemplate (STM32F103C8)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "remoteUser": "dev",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cmake-tools",
+        "llvm-vs-code-extensions.vscode-clangd",
+        "marus25.cortex-debug"
+      ],
+      "settings": {
+        "cmake.configureOnOpen": false,
+        "cmake.useCMakePresets": "always",
+        "clangd.arguments": [
+          "--compile-commands-dir=${workspaceFolder}/build/debug"
+        ]
+      }
+    }
+  }
+}

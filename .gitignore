@@ -1,0 +1,26 @@
+# Build outputs
+/build/
+/out/
+CMakeUserPresets.json
+compile_commands.json
+
+# Embedded artifacts
+*.elf
+*.bin
+*.hex
+*.srec
+*.map
+*.lst
+*.o
+*.d
+
+# Tooling / IDE
+.cache/
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
