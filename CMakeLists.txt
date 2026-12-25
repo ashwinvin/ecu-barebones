@@ -29,12 +29,12 @@ find_package(HAL COMPONENTS STM32F1  REQUIRED)
 find_package(FreeRTOS COMPONENTS ARM_CM3 REQUIRED)
 
 set(PROJECT_SOURCES
+    bsp/board.cpp
     app/main.cpp
 )
 
 
 add_executable(${TARGET_NAME} ${PROJECT_SOURCES})
-target_sources(${TARGET_NAME} PRIVATE ${PROJECT_SOURCES})
 target_include_directories(${TARGET_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/config
@@ -43,11 +43,14 @@ target_include_directories(${TARGET_NAME} PRIVATE
 target_link_libraries(${TARGET_NAME} PRIVATE 
     CMSIS::STM32::F103C8 
     HAL::STM32::F1::RCC
+    HAL::STM32::F1::RCCEx
     HAL::STM32::F1::GPIO
     HAL::STM32::F1::CAN
     HAL::STM32::F1::ADC
     HAL::STM32::F1::CORTEX
+    HAL::STM32::F1::IWDG
     FreeRTOS::ARM_CM3
+    FreeRTOS::Heap::4
     STM32::Nano
     STM32::NoSys
 )
@@ -57,15 +60,20 @@ stm32_print_size_of_target(${TARGET_NAME})
 find_program(OPENOCD openocd)
 find_program(ST_FLASH st-flash)
 
+set(OPENOCD_INTERFACE "interface/cmsis-dap.cfg" CACHE STRING "OpenOCD interface config")
+set(OPENOCD_TARGET "target/stm32f1x.cfg" CACHE STRING "OpenOCD target config")
+
 if(OPENOCD)
     add_custom_target(flash
         COMMAND ${OPENOCD}
-            -f interface/stlink.cfg
-            -f target/stm32f1x.cfg
+            -f ${OPENOCD_INTERFACE}
+            -c "transport select swd"
+            -f ${OPENOCD_TARGET}
+            -c "adapter speed 4000"
             -c "program $<TARGET_FILE:${TARGET_NAME}> verify reset exit"
         DEPENDS ${TARGET_NAME}
         USES_TERMINAL
-        COMMENT "Flashing ${TARGET_NAME}.elf via OpenOCD (ST-Link)"
+        COMMENT "Flashing ${TARGET_NAME}.elf via OpenOCD (${OPENOCD_INTERFACE})"
     )
 elseif(ST_FLASH)
     add_custom_target(flash

@@ -3,8 +3,13 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "workspaceFolder": "/workspace",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "runArgs": [
+    "--privileged",
+    "-v",
+    "/dev/bus/usb:/dev/bus/usb"
+  ],
   "remoteUser": "dev",
   "customizations": {
     "vscode": {
@@ -17,8 +22,11 @@
         "cmake.configureOnOpen": false,
         "cmake.useCMakePresets": "always",
         "clangd.arguments": [
-          "--compile-commands-dir=${workspaceFolder}/build/debug"
-        ]
+          "--compile-commands-dir=${workspaceFolder}/build/debug",
+          "--query-driver=/usr/bin/arm-none-eabi-*"
+        ],
+        "cortex-debug.openocdPath": "/usr/bin/openocd",
+        "cortex-debug.gdbPath": "/usr/bin/gdb-multiarch"
       }
     }
   }
